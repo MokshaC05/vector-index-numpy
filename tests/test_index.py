@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from p1 import IVFVectorIndex
+from ivf_index import IVFVectorIndex
 
 
 @pytest.fixture
@@ -60,3 +60,22 @@ def test_serialization_persistence(tmp_path, sample_data):
     loaded_res = loaded_index.query(query_vec, top_k=3, n_probe=2)
 
     assert original_res == loaded_res
+
+def test_mismatched_ids_and_vectors_raises_error(sample_data):
+    """Training should reject different numbers of IDs and vectors."""
+    dim, ids, vectors = sample_data
+    index = IVFVectorIndex(dimension=dim, n_clusters=5)
+
+    with pytest.raises(ValueError):
+        index.train_and_build(ids[:-1], vectors)
+
+
+def test_wrong_vector_dimension_raises_error(sample_data):
+    """Training should reject vectors with an incorrect dimension."""
+    dim, ids, vectors = sample_data
+    index = IVFVectorIndex(dimension=dim, n_clusters=5)
+
+    wrong_vectors = vectors[:, :-1]
+
+    with pytest.raises(ValueError):
+        index.train_and_build(ids, wrong_vectors)
